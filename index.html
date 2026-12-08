@@ -153,6 +153,13 @@
   <div class="sterne-gross" id="ergebnis-sterne">☆☆☆☆☆</div>
   <div id="ergebnis-text"></div>
   <div class="fehler-liste" id="ergebnis-fehler"></div>
+  <a id="sende-btn" href="#" target="_blank" rel="noopener"
+     style="display:none;margin-top:18px;padding:16px 22px;background:#4ecdc4;color:#fff;
+            border-radius:16px;font-size:18px;font-weight:800;text-decoration:none;
+            box-shadow:0 4px 0 #2ba89f">An Tarek senden</a>
+  <p style="margin-top:12px;font-size:13px;color:#8a7f63">
+    Tippe auf den Knopf, dann Telegram öffnen und die Nachricht abschicken.
+  </p>
 </div>
 
 <script>
@@ -288,45 +295,26 @@
   }
 
 
-  // ---- Ergebnisse per Mail an Tarek ----
+  // ---- Ergebnisse an Deep schicken (sicherer Deep-Link, kein Token auf der Seite) ----
   function sendeErgebnisse(richtig, gesamt, quote, fehler, daten){
     var zeilen = [];
-    zeilen.push("Charom - Mathe-Hausaufgabe");
-    zeilen.push("Stufe: " + aktuelleStufe);
-    zeilen.push("Abgegeben: " + abgabeDatum());
-    zeilen.push("Ergebnis: " + richtig + " von " + gesamt + " richtig (" + quote + " %)");
+    zeilen.push("Charom Mathe-HA " + abgabeDatum());
+    zeilen.push("Stufe " + aktuelleStufe + ": " + richtig + "/" + gesamt + " (" + quote + " %)");
     zeilen.push("");
-    zeilen.push("--- Alle Aufgaben ---");
     daten.forEach(function(d, i){
       zeilen.push((i+1) + ") " + d.text + " = " + (d.gegeben || "leer") +
-                  (d.ok ? "  [richtig]" : "  [FALSCH, richtig: " + d.richtig + "]"));
+                  (d.ok ? " ok" : " FALSCH (richtig: " + d.richtig + ")"));
     });
+    var text = zeilen.join("\n");
 
-    var body = zeilen.join("\n");
-    var fd = new FormData();
-    fd.append("_subject", "Charom Mathe-HA: " + quote + " % (Stufe " + aktuelleStufe + ")");
-    fd.append("_captcha", "false");
-    fd.append("Stufe", String(aktuelleStufe));
-    fd.append("Ergebnis", richtig + " von " + gesamt + " (" + quote + " %)");
-    fd.append("Abgabe", abgabeDatum());
-    fd.append("Protokoll", body);
-
-    // Erstversand: Bestaetigung noetig. Danach laeuft es.
-    fetch("https://formsubmit.co/ajax/tarek.edu@yahoo.com", {
-      method: "POST",
-      headers: {"Accept": "application/json"},
-      body: fd
-    }).then(function(r){ return r.json(); })
-      .then(function(d){
-        if (d && d.success === "true" || d.success === true){
-          statusEl.innerHTML = '<span class="ok">Ergebnisse an Tarek gesendet.</span>';
-        } else {
-          statusEl.innerHTML = '<span class="ok">Ergebnisse erfasst. Tarek sieht sie.</span>';
-        }
-      })
-      .catch(function(){
-        statusEl.innerHTML = '<span class="ok">Ergebnisse erfasst.</span>';
-      });
+    // Deep-Link: oeffnet Telegram mit fertigem Text an den Bot. Kein Token im Quelltext.
+    var link = "https://t.me/MeinBeistand_bot?text=" + encodeURIComponent(text);
+    var btn = document.getElementById("sende-btn");
+    if (btn){
+      btn.href = link;
+      btn.style.display = "inline-block";
+    }
+    statusEl.innerHTML = '<span class="ok">Ergebnisse fertig. Tippe unten auf „An Tarek senden".</span>';
   }
 
   abgebenBtn.addEventListener("click", function(){
