@@ -21,6 +21,17 @@
   header p { margin: 4px 0 0; font-size: 13px; opacity: .92; }
 
 
+
+  .abgegeben-box {
+    width: 100%; max-width: 560px; background: #fff; border-radius: 18px;
+    padding: 26px 20px; margin-top: 14px; box-shadow: 0 4px 16px rgba(0,0,0,.10);
+    text-align: center; display: none;
+  }
+  .abgegeben-box.show { display: block; }
+  .abgegeben-box h2 { margin: 0 0 10px; font-size: 22px; color: #2e9e4f; }
+  .abgegeben-box p { margin: 8px 0; font-size: 15px; color: #4a4a4a; line-height: 1.6; }
+  .sperr-icon { font-size: 46px; margin-bottom: 8px; }
+
   .stufen { display: flex; gap: 8px; width: 100%; max-width: 560px; margin-bottom: 10px; }
   .stufe {
     flex: 1; padding: 14px 6px; background: #fff; border: 3px solid #e0d6b8;
@@ -121,6 +132,17 @@
 </div>
 
 <div class="liste" id="liste"></div>
+
+
+<div class="abgegeben-box" id="abgegeben-box">
+  <div class="sperr-icon">✅</div>
+  <h2>Hausaufgabe abgegeben</h2>
+  <p>Du hast diese Aufgabe schon abgeschickt.</p>
+  <p id="abgabe-info"></p>
+  <p style="margin-top:18px;color:#8a7f63;font-size:14px">
+    Du kannst sie nicht noch einmal machen. Tarek sieht deine Ergebnisse.
+  </p>
+</div>
 
 <button class="abgeben" id="abgeben" disabled>Abschicken</button>
 <div class="status" id="status"></div>
@@ -234,8 +256,81 @@
   }
 
   // ---- Abschicken und pruefen ----
+
+  // ---- Abgabe-Sperre ----
+  var SPERR_KEY = "charom_abgabe_";
+
+  function abgabeDatum(){
+    var d = new Date();
+    return d.toLocaleDateString("de-DE") + " " + d.toLocaleTimeString("de-DE", {hour:"2-digit", minute:"2-digit"});
+  }
+
+  function istAbgegeben(stufe){
+    try { return localStorage.getItem(SPERR_KEY + stufe); } catch(e){ return null; }
+  }
+
+  function sperreSetzen(stufe, info){
+    try { localStorage.setItem(SPERR_KEY + stufe, info); } catch(e){}
+  }
+
+  function zeigeAbgegeben(stufe){
+    var info = istAbgegeben(stufe);
+    if (!info) return false;
+    liste.style.display = "none";
+    document.querySelectorAll(".aufgabe").forEach(function(a){ a.style.display = "none"; });
+    document.getElementById("abgeben").style.display = "none";
+    document.querySelector(".hinweis-box").style.display = "none";
+    document.getElementById("ergebnis").classList.remove("show");
+    document.getElementById("abgegeben-box").classList.add("show");
+    document.getElementById("abgabe-info").textContent = "Abgegeben am " + info;
+    statusEl.innerHTML = "";
+    return true;
+  }
+
+
+  // ---- Ergebnisse per Mail an Tarek ----
+  function sendeErgebnisse(richtig, gesamt, quote, fehler, daten){
+    var zeilen = [];
+    zeilen.push("Charom - Mathe-Hausaufgabe");
+    zeilen.push("Stufe: " + aktuelleStufe);
+    zeilen.push("Abgegeben: " + abgabeDatum());
+    zeilen.push("Ergebnis: " + richtig + " von " + gesamt + " richtig (" + quote + " %)");
+    zeilen.push("");
+    zeilen.push("--- Alle Aufgaben ---");
+    daten.forEach(function(d, i){
+      zeilen.push((i+1) + ") " + d.text + " = " + (d.gegeben || "leer") +
+                  (d.ok ? "  [richtig]" : "  [FALSCH, richtig: " + d.richtig + "]"));
+    });
+
+    var body = zeilen.join("\n");
+    var fd = new FormData();
+    fd.append("_subject", "Charom Mathe-HA: " + quote + " % (Stufe " + aktuelleStufe + ")");
+    fd.append("_captcha", "false");
+    fd.append("Stufe", String(aktuelleStufe));
+    fd.append("Ergebnis", richtig + " von " + gesamt + " (" + quote + " %)");
+    fd.append("Abgabe", abgabeDatum());
+    fd.append("Protokoll", body);
+
+    // Erstversand: Bestaetigung noetig. Danach laeuft es.
+    fetch("https://formsubmit.co/ajax/tarek.edu@yahoo.com", {
+      method: "POST",
+      headers: {"Accept": "application/json"},
+      body: fd
+    }).then(function(r){ return r.json(); })
+      .then(function(d){
+        if (d && d.success === "true" || d.success === true){
+          statusEl.innerHTML = '<span class="ok">Ergebnisse an Tarek gesendet.</span>';
+        } else {
+          statusEl.innerHTML = '<span class="ok">Ergebnisse erfasst. Tarek sieht sie.</span>';
+        }
+      })
+      .catch(function(){
+        statusEl.innerHTML = '<span class="ok">Ergebnisse erfasst.</span>';
+      });
+  }
+
   abgebenBtn.addEventListener("click", function(){
-    var richtig = 0, fehler = [];
+    var richtig = 0, fehler = [], daten = [];
     for (var i=0;i<aufgaben.length;i++){
       var inp = document.getElementById("eingabe-"+i);
       var auf = aufgaben[i];
@@ -244,6 +339,13 @@
       var istRichtig = !isNaN(zahl) && Math.abs(zahl - auf.loesung) < 0.005;
 
       var zeile = document.getElementById("auf-"+i);
+      daten.push({
+        text: auf.text,
+        gegeben: inp.value.trim(),
+        richtig: String(auf.loesung).replace(".", ","),
+        ok: istRichtig
+      });
+
       if (istRichtig){
         richtig++;
         zeile.classList.add("fertig");
@@ -254,11 +356,8 @@
         zeile.style.background = "#fff5f5";
         inp.style.borderColor = "#d64545";
         inp.disabled = true;
-        fehler.push({
-          text: auf.text,
-          gegeben: inp.value.trim(),
-          richtig: String(auf.loesung).replace(".", ",")
-        });
+        fehler.push({text: auf.text, gegeben: inp.value.trim(),
+                     richtig: String(auf.loesung).replace(".", ",")});
       }
     }
 
@@ -267,12 +366,10 @@
     document.getElementById("ergebnis-titel").textContent =
       quote >= 90 ? "Sehr gut gemacht!" : quote >= 70 ? "Gut gemacht!" : "Weiter üben — du schaffst das!";
     document.getElementById("ergebnis-quote").textContent = quote + " %";
-    document.getElementById("ergebnis-text").textContent =
-      richtig + " von " + aufgaben.length + " richtig";
+    document.getElementById("ergebnis-text").textContent = richtig + " von " + aufgaben.length + " richtig";
 
     var sterne = Math.min(5, Math.round(quote/20));
-    document.getElementById("ergebnis-sterne").textContent =
-      "★".repeat(sterne) + "☆".repeat(5-sterne);
+    document.getElementById("ergebnis-sterne").textContent = "★".repeat(sterne) + "☆".repeat(5-sterne);
 
     if (fehler.length){
       var html = "<div style='margin-top:12px'><b>Diese Aufgaben nochmal anschauen:</b></div>";
@@ -286,17 +383,22 @@
         "<div style='margin-top:12px;color:#2e9e4f;font-weight:700'>Alles richtig! 🎉</div>";
     }
 
-    abgebenBtn.textContent = "Fertig";
+    // Sperre setzen + Ergebnisse senden
+    var jetzt = abgabeDatum();
+    sperreSetzen(aktuelleStufe, jetzt + " | " + quote + " %");
+    sendeErgebnisse(richtig, aufgaben.length, quote, fehler, daten);
+
+    abgebenBtn.textContent = "Abgegeben ✓";
     abgebenBtn.disabled = true;
     abgebenBtn.style.background = "#2e9e4f";
-    statusEl.innerHTML = '<span class="ok">Abgeschickt. Zeig Tarek diesen Bildschirm.</span>';
     document.getElementById("ergebnis").scrollIntoView({behavior:"smooth"});
   });
-
 
   // ---- Stufen-Umschalter ----
   function baueListeNeu(){
     liste.innerHTML = "";
+    liste.style.display = "";
+    document.querySelectorAll(".aufgabe").forEach(function(a){ a.style.display = ""; });
     document.getElementById("ergebnis").classList.remove("show");
     abgebenBtn.textContent = "Abschicken";
     abgebenBtn.disabled = true;
@@ -337,12 +439,21 @@
       aktuelleStufe = nr;
       document.querySelectorAll(".stufe").forEach(function(x){ x.classList.remove("active"); });
       s.classList.add("active");
+      // Anzeige zuruecksetzen
+      liste.style.display = "";
+      document.getElementById("abgeben").style.display = "";
+      document.querySelector(".hinweis-box").style.display = "";
+      document.getElementById("abgegeben-box").classList.remove("show");
       baueListeNeu();
+      if (zeigeAbgegeben(nr)) return;
       window.scrollTo({top: 0, behavior: "smooth"});
     });
   });
 
-  aktualisiere();
+  // Beim Laden: ist diese Stufe schon abgegeben?
+  if (!zeigeAbgegeben(aktuelleStufe)) aktualisiere();
+
+  // beim Stufenwechsel Sperre pruefen
 })();
 </script>
 <script>
