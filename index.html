@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#4ecdc4">
+<title>Charoms Rechentrainer</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: #fff9e6; color: #1a1a1a; min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center;
+    padding: 12px; user-select: none;
+  }
+  header {
+    width: 100%; max-width: 520px; background: #4ecdc4; color: #fff;
+    border-radius: 18px; padding: 14px 16px; text-align: center; margin-bottom: 12px;
+    box-shadow: 0 4px 14px rgba(78,205,196,.35);
+  }
+  header h1 { margin: 0; font-size: 19px; letter-spacing: .5px; }
+  header p { margin: 4px 0 0; font-size: 13px; opacity: .9; }
+
+  .tabs { display: flex; gap: 8px; width: 100%; max-width: 520px; margin-bottom: 12px; }
+  .tab {
+    flex: 1; padding: 12px 6px; border: 3px solid #e0d6b8; background: #fff;
+    border-radius: 14px; font-size: 14px; font-weight: 700; color: #8a7f63;
+    cursor: pointer; transition: all .15s;
+  }
+  .tab.active { background: #ffd93d; border-color: #f0b400; color: #6b4f00; transform: translateY(-2px); }
+
+  .card {
+    width: 100%; max-width: 520px; background: #fff; border-radius: 22px;
+    padding: 22px 18px; box-shadow: 0 6px 24px rgba(0,0,0,.10);
+    display: flex; flex-direction: column; align-items: center;
+  }
+  .aufgabe {
+    font-size: 46px; font-weight: 800; color: #2b2b2b; letter-spacing: 1px;
+    margin: 8px 0 4px; text-align: center; line-height: 1.2;
+  }
+  .hinweis { font-size: 14px; color: #8a7f63; margin-bottom: 14px; text-align: center; }
+
+  .eingabe {
+    width: 100%; max-width: 260px; font-size: 34px; text-align: center;
+    padding: 10px; border: 4px solid #4ecdc4; border-radius: 16px;
+    font-weight: 800; color: #1a1a1a; background: #f7fffe; letter-spacing: 2px;
+  }
+  .eingabe:focus { outline: none; border-color: #2ba89f; background: #fff; }
+
+  .reihe { display: flex; gap: 10px; margin-top: 14px; width: 100%; max-width: 340px; }
+  button {
+    border: none; border-radius: 16px; font-size: 18px; font-weight: 800;
+    padding: 15px 10px; cursor: pointer; transition: transform .1s, filter .15s;
+    font-family: inherit;
+  }
+  button:active { transform: scale(.96); }
+  .btn-pruefen { background: #4ecdc4; color: #fff; flex: 2; box-shadow: 0 4px 0 #2ba89f; }
+  .btn-weiter  { background: #ffd93d; color: #6b4f00; flex: 2; box-shadow: 0 4px 0 #d9a900; }
+  .btn-klar    { background: #ffb3c6; color: #7a2036; flex: 1; box-shadow: 0 4px 0 #e07b95; font-size: 15px; }
+
+  .feedback {
+    margin-top: 16px; font-size: 20px; font-weight: 800; min-height: 30px;
+    text-align: center; padding: 0 8px;
+  }
+  .richtig { color: #2e9e4f; }
+  .falsch  { color: #d64545; }
+
+  .hilfe {
+    margin-top: 10px; font-size: 15px; color: #6b5f45; background: #fff6d6;
+    border-radius: 12px; padding: 12px 14px; line-height: 1.5; display: none;
+    width: 100%; max-width: 400px;
+  }
+  .hilfe.show { display: block; }
+  .hilfe b { color: #b8860b; }
+
+  .zahlen { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; width: 100%; max-width: 340px; margin-top: 10px; }
+  .zahlen button { background: #f0f0f0; color: #333; font-size: 17px; padding: 10px 4px; box-shadow: 0 2px 0 #ccc; border-radius: 10px; }
+
+  .statistik {
+    width: 100%; max-width: 520px; margin-top: 12px; display: flex;
+    justify-content: space-around; background: #fff; border-radius: 14px; padding: 10px;
+    box-shadow: 0 2px 10px rgba(0,0,0,.07); font-size: 14px;
+  }
+  .statistik div { text-align: center; }
+  .statistik b { display: block; font-size: 20px; color: #2ba89f; }
+  .statistik .sterne { color: #f0b400; letter-spacing: 1px; }
+
+  @media (max-width: 400px) { .aufgabe { font-size: 38px; } }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Charoms Rechentrainer 💪</h1>
+  <p>Erst ohne Komma üben, dann mit Komma.</p>
+</header>
+
+<div class="tabs">
+  <div class="tab active" data-modus="einmaleins">Einmaleins</div>
+  <div class="tab" data-modus="komma">Kommazahlen</div>
+  <div class="tab" data-modus="gemischt">Gemischt</div>
+</div>
+
+<div class="card">
+  <div class="aufgabe" id="aufgabe">3 × 4 = ?</div>
+  <div class="hinweis" id="hinweis">Schreib das Ergebnis. Dann auf „Prüfen".</div>
+
+  <input class="eingabe" id="eingabe" type="text" inputmode="decimal" autocomplete="off"
+         placeholder="?" aria-label="Ergebnis eingeben">
+
+  <div class="reihe">
+    <button class="btn-klar" id="btn-klar">C</button>
+    <button class="btn-pruefen" id="btn-pruefen">Prüfen</button>
+  </div>
+
+  <div class="reihe" style="max-width:340px">
+    <button class="btn-weiter" id="btn-weiter" style="display:none">Nächste Aufgabe</button>
+  </div>
+
+  <div class="feedback" id="feedback"></div>
+  <div class="hilfe" id="hilfe"></div>
+
+  <div class="zahlen" id="zahlenfeld"></div>
+</div>
+
+<div class="statistik">
+  <div><b id="richtig">0</b>richtig</div>
+  <div><b id="falschN">0</b>falsch</div>
+  <div><b id="quote">–</b>Quote</div>
+  <div class="sterne" id="sterne">☆</div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var modus = "einmaleins";
+  var aktuelle = null;
+  var richtig = 0, falsch = 0;
+  var serie = 0;              // richtige in Folge
+  var bestserie = 0;
+
+  var el = {
+    aufgabe:   document.getElementById("aufgabe"),
+    hinweis:   document.getElementById("hinweis"),
+    eingabe:   document.getElementById("eingabe"),
+    pruefen:   document.getElementById("btn-pruefen"),
+    klar:      document.getElementById("btn-klar"),
+    weiter:    document.getElementById("btn-weiter"),
+    feedback:  document.getElementById("feedback"),
+    hilfe:     document.getElementById("hilfe"),
+    richtig:   document.getElementById("richtig"),
+    falschN:   document.getElementById("falschN"),
+    quote:     document.getElementById("quote"),
+    sterne:    document.getElementById("sterne"),
+    zahlenfeld:document.getElementById("zahlenfeld")
+  };
+
+  function zufall(min, max){
+    return Math.floor(Math.random() * (max - min + 1)) + min;
+  }
+
+  // ---- Aufgaben-Generator ----
+  function neueAufgabe(){
+    var a, b, text, loesung, hilfeText;
+
+    if (modus === "einmaleins"){
+      // 2er/5er/10er zuerst, dann 6,7,8,9 - gewichtet nach Schwierigkeit
+      var reihe = [2,5,10,2,5,10,3,4,6,7,8,9][zufall(0,11)];
+      var faktor = zufall(2, 10);
+      // manchmal Zehner-Reihen (seine Schwaeche)
+      if (Math.random() < 0.2){
+        var zehner = [20,30,40,50][zufall(0,3)];
+        a = zehner; b = faktor;
+      } else {
+        a = reihe; b = faktor;
+      }
+      text = a + " × " + b;
+      loesung = a * b;
+      hilfeText = "Denk an die Reihe: " + a + ", " + (a*2) + ", " + (a*3) + " …";
+
+    } else if (modus === "komma"){
+      // Kommazahlen: 1 Nachkommastelle (seine Uebung), selten 2
+      var ganz = zufall(1, 9);
+      var nach = zufall(1, 9);
+      b = zufall(2, 9);
+      if (Math.random() < 0.15){
+        // zwei Nachkommastellen
+        var g2 = zufall(1,9), n2 = zufall(1,9), n3 = zufall(1,9);
+        a = parseFloat(g2 + "." + n2 + n3);
+        text = g2 + "," + n2 + n3 + " × " + b;
+        loesung = Math.round(a * b * 100) / 100;
+      } else {
+        a = parseFloat(ganz + "." + nach);
+        text = ganz + "," + nach + " × " + b;
+        loesung = Math.round(a * b * 10) / 10;
+      }
+      var ohneKomma = Math.round(a * Math.pow(10, (text.split(",")[1]||"").length));
+      hilfeText = "Ohne Komma: " + ohneKomma + " × " + b + " = " + (ohneKomma*b) +
+                  "  →  dann Komma setzen";
+
+    } else {
+      // gemischt
+      return neueAufgabeGemischt();
+    }
+
+    return { text: text, loesung: loesung, hilfe: hilfeText };
+  }
+
+  function neueAufgabeGemischt(){
+    var sicherung = modus;
+    modus = Math.random() < 0.5 ? "einmaleins" : "komma";
+    var auf = neueAufgabe();
+    modus = sicherung;
+    return auf;
+  }
+
+  // ---- Anzeige ----
+  function zeige(){
+    aktuelle = neueAufgabe();
+    var fertig = typeof aktuelle.loesung === "number" ? aktuelle.loesung : 0;
+    // Komma-Anzeige: deutsches Format
+    var txt = aktuelle.text;
+    el.aufgabe.textContent = txt + " = ?";
+    el.eingabe.value = "";
+    el.feedback.textContent = "";
+    el.feedback.className = "feedback";
+    el.hilfe.classList.remove("show");
+    el.hilfe.innerHTML = "";
+    el.weiter.style.display = "none";
+    el.pruefen.style.display = "";
+    el.eingabe.focus();
+  }
+
+  function normalisiere(s){
+    return String(s).replace(/\s/g,"").replace(/\./g,",").replace(/[^0-9,]/g,"");
+  }
+
+  function pruefe(){
+    if (!aktuelle) return;
+    var roh = normalisiere(el.eingabe.value);
+    if (roh === ""){
+      el.feedback.className = "feedback falsch";
+      el.feedback.textContent = "Schreib zuerst ein Ergebnis.";
+      return;
+    }
+    var zahl = parseFloat(roh.replace(",","."));
+    var soll = aktuelle.loesung;
+
+    // Toleranz fuer Gleitkomma
+    var istRichtig = Math.abs(zahl - soll) < 0.005;
+
+    if (istRichtig){
+      richtig++; serie++; if (serie > bestserie) bestserie = serie;
+      el.feedback.className = "feedback richtig";
+      el.feedback.textContent = "Richtig! 🎉";
+      el.weiter.style.display = "";
+      el.pruefen.style.display = "none";
+      el.hilfe.classList.remove("show");
+    } else {
+      falsch++; serie = 0;
+      el.feedback.className = "feedback falsch";
+      el.feedback.textContent = "Noch nicht. Schau dir den Tipp an.";
+      el.hilfe.innerHTML = "<b>Tipp:</b> " + aktuelle.hilfe;
+      el.hilfe.classList.add("show");
+      el.weiter.style.display = "";
+      el.pruefen.style.display = "none";
+    }
+    aktualisiereStatistik();
+  }
+
+  function aktualisiereStatistik(){
+    el.richtig.textContent = richtig;
+    el.falschN.textContent = falsch;
+    var gesamt = richtig + falsch;
+    var q = gesamt ? Math.round(100*richtig/gesamt) : 0;
+    el.quote.textContent = gesamt ? q + "%" : "–";
+    // Sterne nach Bestserie
+    var n = Math.min(5, Math.floor(bestserie / 3));
+    el.sterne.textContent = "★".repeat(n) + "☆".repeat(5-n);
+  }
+
+  // ---- Tastatur ----
+  el.pruefen.addEventListener("click", pruefe);
+  el.weiter.addEventListener("click", zeige);
+  el.klar.addEventListener("click", function(){
+    el.eingabe.value = "";
+    el.eingabe.focus();
+  });
+
+  el.eingabe.addEventListener("keydown", function(e){
+    if (e.key === "Enter"){
+      e.preventDefault();
+      if (el.pruefen.style.display !== "none" && !el.pruefen.style.display) pruefe();
+      else if (el.pruefen.style.display !== "none") pruefe();
+      else zeige();
+    }
+  });
+
+  // Ziffernblock (wichtig am Handy)
+  var tasten = ["1","2","3","4","5","6","7","8","9",",","0","⌫"];
+  tasten.forEach(function(t){
+    var b = document.createElement("button");
+    b.textContent = t;
+    b.type = "button";
+    b.addEventListener("click", function(){
+      if (t === "⌫") el.eingabe.value = el.eingabe.value.slice(0,-1);
+      else el.eingabe.value += t;
+      el.eingabe.focus();
+    });
+    el.zahlenfeld.appendChild(b);
+  });
+
+  // Modus umschalten
+  document.querySelectorAll(".tab").forEach(function(tab){
+    tab.addEventListener("click", function(){
+      document.querySelectorAll(".tab").forEach(function(t){ t.classList.remove("active"); });
+      tab.classList.add("active");
+      modus = tab.dataset.modus;
+      zeige();
+    });
+  });
+
+  zeige();
+})();
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function(){
+    navigator.serviceWorker.register('./sw.js').catch(function(){});
+  });
+}
+</script>
+</body>
+</html>
