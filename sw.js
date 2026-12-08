@@ -1,4 +1,4 @@
-const CACHE = 'charom-trainer-v1';
+const CACHE = 'charom-trainer-v2';
 const DATEIEN = ['./', './index.html', './manifest.json'];
 
 self.addEventListener('install', e => {
