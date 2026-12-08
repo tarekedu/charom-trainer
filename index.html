@@ -20,6 +20,16 @@
   header h1 { margin: 0; font-size: 19px; }
   header p { margin: 4px 0 0; font-size: 13px; opacity: .92; }
 
+
+  .stufen { display: flex; gap: 8px; width: 100%; max-width: 560px; margin-bottom: 10px; }
+  .stufe {
+    flex: 1; padding: 14px 6px; background: #fff; border: 3px solid #e0d6b8;
+    border-radius: 16px; font-size: 16px; font-weight: 800; color: #8a7f63;
+    text-align: center; cursor: pointer; transition: all .15s;
+  }
+  .stufe.active { background: #ffd93d; border-color: #f0b400; color: #6b4f00; transform: translateY(-2px); }
+  .stufe.gesperrt { opacity: .45; cursor: not-allowed; }
+
   .fortschritt-wrap {
     width: 100%; max-width: 560px; background: #fff; border-radius: 14px;
     padding: 10px 14px; margin-bottom: 10px; box-shadow: 0 2px 8px rgba(0,0,0,.07);
@@ -90,10 +100,17 @@
   <p>Rechne alle Aufgaben. Dann einmal abschicken.</p>
 </header>
 
+
+<div class="stufen" id="stufen">
+  <div class="stufe active" data-stufe="1">Stufe 1</div>
+  <div class="stufe" data-stufe="2">Stufe 2</div>
+  <div class="stufe" data-stufe="3">Stufe 3</div>
+</div>
+
 <div class="fortschritt-wrap">
   <div class="fortschritt-text">
     <span id="fortschritt-text">0 von 12 bearbeitet</span>
-    <span id="modus-anzeige">Einmaleins und Kommazahlen</span>
+    <span id="modus-anzeige"></span>
   </div>
   <div class="balken"><div class="balken-fuellung" id="balken"></div></div>
 </div>
@@ -123,40 +140,44 @@
   var ANZAHL = 12;
   var aufgaben = [];
 
-  // ---- Aufgaben erzeugen (feste Reihenfolge: leicht -> schwer) ----
+  // ---- Aufgaben nach Stufe erzeugen ----
+  var aktuelleStufe = 1;
+
   function zufall(min, max){ return Math.floor(Math.random()*(max-min+1))+min; }
 
-  function baueAufgaben(){
+  function baueAufgaben(stufe){
     var arr = [];
 
-    // 1-4: Kernaufgaben Einmaleins (2er, 5er, 10er)
-    var kern = [[2,5,10][zufall(0,2)]];
-    for (var i=0;i<4;i++){
-      var r = [2,5,10][i % 3];
-      var f = zufall(2,9);
-      arr.push({text: r + " × " + f, loesung: r*f, art: "einmaleins"});
-    }
-    // 5-6: Zehner-Reihen (seine Schwaeche)
-    for (var i=0;i<2;i++){
-      var z = [20,30,40,50][zufall(0,3)];
-      var f2 = zufall(2,9);
-      arr.push({text: z + " × " + f2, loesung: z*f2, art: "zehner"});
-    }
-    // 7-8: 6er/7er/8er Reihen
-    for (var i=0;i<2;i++){
-      var r2 = [6,7,8][zufall(0,2)];
-      var f3 = zufall(3,9);
-      arr.push({text: r2 + " × " + f3, loesung: r2*f3, art: "einmaleins"});
-    }
-    // 9-12: Kommazahlen
-    for (var i=0;i<4;i++){
-      var ganz = zufall(1,9), nach = zufall(1,9), b = zufall(2,9);
-      var wert = parseFloat(ganz + "." + nach);
-      arr.push({
-        text: ganz + "," + nach + " × " + b,
-        loesung: Math.round(wert * b * 10) / 10,
-        art: "komma"
-      });
+    if (stufe === 1){
+      // Stufe 1: kleine Zahlen, Kernreihen, keine Kommazahlen
+      for (var i=0;i<12;i++){
+        var r = [2,5,10][zufall(0,2)];
+        var f = zufall(2,9);
+        arr.push({text: r + " × " + f, loesung: r*f});
+      }
+    } else if (stufe === 2){
+      // Stufe 2: alle Reihen inkl. 6/7/8 und Zehner-Reihen
+      for (var i=0;i<12;i++){
+        if (i < 3){
+          var z = [20,30,40,50][zufall(0,3)];
+          var fz = zufall(2,9);
+          arr.push({text: z + " × " + fz, loesung: z*fz});
+        } else {
+          var r2 = [3,4,6,7,8,9][zufall(0,5)];
+          var f2 = zufall(3,9);
+          arr.push({text: r2 + " × " + f2, loesung: r2*f2});
+        }
+      }
+    } else {
+      // Stufe 3: Kommazahlen
+      for (var i=0;i<12;i++){
+        var ganz = zufall(1,9), nach = zufall(1,9), b = zufall(2,9);
+        var wert = parseFloat(ganz + "." + nach);
+        arr.push({
+          text: ganz + "," + nach + " × " + b,
+          loesung: Math.round(wert * b * 10) / 10
+        });
+      }
     }
     return arr;
   }
@@ -168,7 +189,7 @@
   var balken = document.getElementById("balken");
   var fortschrittText = document.getElementById("fortschritt-text");
 
-  aufgaben = baueAufgaben();
+  aufgaben = baueAufgaben(aktuelleStufe);
 
   aufgaben.forEach(function(auf, i){
     var div = document.createElement("div");
@@ -200,15 +221,15 @@
       var v = document.getElementById("eingabe-"+i).value.trim();
       if (v !== "") gefuellt++;
     }
-    fortschrittText.textContent = gefuellt + " von " + ANZAHL + " bearbeitet";
-    balken.style.width = (100*gefuellt/ANZAHL) + "%";
+    fortschrittText.textContent = gefuellt + " von " + aufgaben.length + " bearbeitet";
+    balken.style.width = (100*gefuellt/aufgaben.length) + "%";
 
-    if (gefuellt === ANZAHL){
+    if (gefuellt === aufgaben.length){
       abgebenBtn.disabled = false;
       statusEl.innerHTML = '<span class="ok">Alles ausgefüllt. Jetzt abschicken.</span>';
     } else {
       abgebenBtn.disabled = true;
-      statusEl.innerHTML = '<span class="warn">Noch ' + (ANZAHL-gefuellt) + ' Aufgabe(n) offen.</span>';
+      statusEl.innerHTML = '<span class="warn">Noch ' + (aufgaben.length-gefuellt) + ' Aufgabe(n) offen.</span>';
     }
   }
 
@@ -241,13 +262,13 @@
       }
     }
 
-    var quote = Math.round(100*richtig/ANZAHL);
+    var quote = Math.round(100*richtig/aufgaben.length);
     document.getElementById("ergebnis").classList.add("show");
     document.getElementById("ergebnis-titel").textContent =
       quote >= 90 ? "Sehr gut gemacht!" : quote >= 70 ? "Gut gemacht!" : "Weiter üben — du schaffst das!";
     document.getElementById("ergebnis-quote").textContent = quote + " %";
     document.getElementById("ergebnis-text").textContent =
-      richtig + " von " + ANZAHL + " richtig";
+      richtig + " von " + aufgaben.length + " richtig";
 
     var sterne = Math.min(5, Math.round(quote/20));
     document.getElementById("ergebnis-sterne").textContent =
@@ -270,6 +291,55 @@
     abgebenBtn.style.background = "#2e9e4f";
     statusEl.innerHTML = '<span class="ok">Abgeschickt. Zeig Tarek diesen Bildschirm.</span>';
     document.getElementById("ergebnis").scrollIntoView({behavior:"smooth"});
+  });
+
+
+  // ---- Stufen-Umschalter ----
+  function baueListeNeu(){
+    liste.innerHTML = "";
+    document.getElementById("ergebnis").classList.remove("show");
+    abgebenBtn.textContent = "Abschicken";
+    abgebenBtn.disabled = true;
+    abgebenBtn.style.background = "#ff6b6b";
+
+    aufgaben = baueAufgaben(aktuelleStufe);
+
+    aufgaben.forEach(function(auf, i){
+      var div = document.createElement("div");
+      div.className = "aufgabe";
+      div.id = "auf-" + i;
+      div.innerHTML =
+        '<div class="nummer">' + (i+1) + '</div>' +
+        '<div class="rechnung">' + auf.text + ' =</div>' +
+        '<input type="text" inputmode="decimal" autocomplete="off" ' +
+        'id="eingabe-' + i + '" placeholder="?" aria-label="Ergebnis für ' + auf.text + '">';
+      liste.appendChild(div);
+
+      var inp = div.querySelector("input");
+      inp.addEventListener("input", function(){
+        var wert = inp.value.replace(/\s/g,"").replace(/[^0-9,]/g,"");
+        inp.value = wert;
+        if (wert !== "") inp.classList.add("gefuellt");
+        else inp.classList.remove("gefuellt");
+        aktualisiere();
+      });
+      inp.addEventListener("keydown", function(e){
+        if (e.key === "Enter"){ e.preventDefault(); inp.blur(); }
+      });
+    });
+    aktualisiere();
+  }
+
+  document.querySelectorAll(".stufe").forEach(function(s){
+    s.addEventListener("click", function(){
+      var nr = parseInt(s.dataset.stufe, 10);
+      if (nr === aktuelleStufe) return;
+      aktuelleStufe = nr;
+      document.querySelectorAll(".stufe").forEach(function(x){ x.classList.remove("active"); });
+      s.classList.add("active");
+      baueListeNeu();
+      window.scrollTo({top: 0, behavior: "smooth"});
+    });
   });
 
   aktualisiere();
