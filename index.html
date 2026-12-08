@@ -291,10 +291,73 @@ function renderDetail(){
       html += '<div class="fehler" style="color:var(--ok);font-weight:700">Alles richtig! 🎉</div>';
     }
     html += '</div>';
-    html += '<div class="hint">Diese Stufe ist abgegeben. Du kannst sie nicht noch einmal machen. ' +
-            'Zeig Tarek den Bildschirm oder schick ihm die Sicherungsdatei.</div>';
+    html += '<div class="hint">Diese Stufe ist abgegeben. Du kannst sie nicht noch einmal machen.</div>';
+    html += '<div style="margin-top:14px"><button class="send" id="codeBtn" style="background:#4a5568">Abgabe-Code anzeigen</button></div>';
+    html += '<div id="codeBox" style="display:none;margin-top:12px;background:#f6f6f4;border-radius:12px;padding:14px;font-size:13px;word-break:break-all;font-family:ui-monospace,monospace;color:#2b2b2b"></div>';
     el.innerHTML = html;
     document.getElementById("zurueck").onclick = function(){ renderHome(); };
+
+    var codeBtn = document.getElementById("codeBtn");
+    if (codeBtn){
+      codeBtn.onclick = function(){
+        // Kompakter Abgabecode: Stufe, Quote, alle Antworten
+        var paket = {
+          s: nr,
+          q: s.quote,
+          r: s.richtig,
+          t: s.abgabe,
+          a: s.aufgaben.map(function(a, i){ return [a.text, s.antworten[i] == null ? "" : s.antworten[i], String(a.loesung)]; })
+        };
+        var code = btoa(unescape(encodeURIComponent(JSON.stringify(paket))));
+        var box = document.getElementById("codeBox");
+        box.textContent = code;
+        box.style.display = "block";
+        codeBtn.textContent = "Code markieren";
+        codeBtn.onclick = function(){
+          var r = document.createRange();
+          r.selectNodeContents(box);
+          var sel = window.getSelection();
+          sel.removeAllRanges(); sel.addRange(r);
+          try { document.execCommand("copy"); codeBtn.textContent = "Kopiert ✓"; } catch(e){}
+        };
+
+        // Optional: automatisch an GitHub schicken (nur wenn Token hinterlegt)
+        if (window.GH_TOKEN){
+          var datei = {
+            stufe: nr,
+            quote: s.quote,
+            richtig: s.richtig,
+            abgabe: s.abgabe,
+            aufgaben: s.aufgaben.map(function(a, i){
+              var gegeben = s.antworten[i] == null ? "" : s.antworten[i];
+              var zahl = parseFloat(String(gegeben).replace(",", "."));
+              return {
+                aufgabe: a.text,
+                antwort: gegeben,
+                richtig: String(a.loesung).replace(".", ","),
+                ok: !isNaN(zahl) && Math.abs(zahl - a.loesung) < 0.005
+              };
+            })
+          };
+          var name = "abgabe-" + new Date().toISOString().slice(0,10) + "-stufe" + nr + "-" +
+                     Date.now() + ".json";
+          fetch("https://api.github.com/repos/tarekedu/charom-abgaben/contents/" + name, {
+            method: "PUT",
+            headers: {
+              "Authorization": "token " + window.GH_TOKEN,
+              "Accept": "application/vnd.github+json"
+            },
+            body: JSON.stringify({
+              message: "Abgabe Stufe " + nr + " (" + s.quote + "%)",
+              content: btoa(unescape(encodeURIComponent(JSON.stringify(datei, null, 2))))
+            })
+          }).then(function(r){ return r.status; })
+            .then(function(st){
+              if (st === 201) codeBtn.textContent = "Gesendet ✓";
+            }).catch(function(){});
+        }
+      };
+    }
     return;
   }
 

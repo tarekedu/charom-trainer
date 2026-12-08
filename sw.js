@@ -1,4 +1,4 @@
-const CACHE = 'charom-mathe-v1';
+const CACHE = 'charom-mathe-v2';
 const DATEIEN = ['./', './index.html', './manifest.json'];
 
 self.addEventListener('install', e => {
