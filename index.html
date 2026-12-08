@@ -153,13 +153,18 @@
   <div class="sterne-gross" id="ergebnis-sterne">☆☆☆☆☆</div>
   <div id="ergebnis-text"></div>
   <div class="fehler-liste" id="ergebnis-fehler"></div>
-  <a id="sende-btn" href="#" target="_blank" rel="noopener"
-     style="display:none;margin-top:18px;padding:16px 22px;background:#4ecdc4;color:#fff;
-            border-radius:16px;font-size:18px;font-weight:800;text-decoration:none;
-            box-shadow:0 4px 0 #2ba89f">An Tarek senden</a>
-  <p style="margin-top:12px;font-size:13px;color:#8a7f63">
-    Tippe auf den Knopf, dann Telegram öffnen und die Nachricht abschicken.
+  <a id="sende-wa" href="#" target="_blank" rel="noopener"
+     style="display:none;margin-top:18px;padding:18px 26px;background:#25D366;color:#fff;
+            border-radius:18px;font-size:20px;font-weight:800;text-decoration:none;
+            box-shadow:0 5px 0 #1da851">Ergebnis an Tarek senden</a>
+  <p style="margin-top:10px;font-size:13px;color:#8a7f63">
+    Es öffnet sich WhatsApp. Nur noch auf Senden drücken.
   </p>
+  <a id="sende-tg" href="#" target="_blank" rel="noopener"
+     style="display:none;margin-top:14px;font-size:13px;color:#7a8fa6;text-decoration:underline">
+    Kein WhatsApp? Stattdessen über Telegram
+  </a>
+
 </div>
 
 <script>
@@ -295,7 +300,7 @@
   }
 
 
-  // ---- Ergebnisse an Deep schicken (sicherer Deep-Link, kein Token auf der Seite) ----
+  // ---- Ergebnisse an Tarek schicken (WhatsApp oder Telegram, kein Token, kein Server) ----
   function sendeErgebnisse(richtig, gesamt, quote, fehler, daten){
     var zeilen = [];
     zeilen.push("Charom Mathe-HA " + abgabeDatum());
@@ -306,15 +311,18 @@
                   (d.ok ? " ok" : " FALSCH (richtig: " + d.richtig + ")"));
     });
     var text = zeilen.join("\n");
+    var kodiert = encodeURIComponent(text);
 
-    // Deep-Link: oeffnet Telegram mit fertigem Text an den Bot. Kein Token im Quelltext.
-    var link = "https://t.me/MeinBeistand_bot?text=" + encodeURIComponent(text);
-    var btn = document.getElementById("sende-btn");
-    if (btn){
-      btn.href = link;
-      btn.style.display = "inline-block";
+    var wa = document.getElementById("sende-wa");
+    var tg = document.getElementById("sende-tg");
+    if (wa){
+      wa.href = "https://wa.me/4915256585467?text=" + kodiert;
+      wa.style.display = "inline-block";
     }
-    statusEl.innerHTML = '<span class="ok">Ergebnisse fertig. Tippe unten auf „An Tarek senden".</span>';
+    if (tg){
+      tg.href = "https://t.me/MeinBeistand_bot?text=" + kodiert;
+    }
+    statusEl.innerHTML = '<span class="ok">Fertig. Jetzt abschicken an Tarek.</span>';
   }
 
   abgebenBtn.addEventListener("click", function(){
