@@ -2,246 +2,349 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="theme-color" content="#4ecdc4">
-<title>Charoms Mathe-Hausaufgabe</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#2f5d50">
+<title>Charoms Mathe</title>
+<link rel="manifest" href="manifest.json">
 <style>
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  body {
-    margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    background: #fff9e6; color: #1a1a1a; min-height: 100vh; padding: 12px;
-    display: flex; flex-direction: column; align-items: center; user-select: none;
-  }
-  header {
-    width: 100%; max-width: 560px; background: #4ecdc4; color: #fff;
-    border-radius: 18px; padding: 14px 16px; text-align: center; margin-bottom: 10px;
-    box-shadow: 0 4px 14px rgba(78,205,196,.35);
-  }
-  header h1 { margin: 0; font-size: 19px; }
-  header p { margin: 4px 0 0; font-size: 13px; opacity: .92; }
+:root{
+  --bg:#fbfbfa; --card:#ffffff; --fg:#1f2328; --muted:#6b7280; --line:#e6e4df;
+  --accent:#2f5d50; --flag:#c0392b; --ok:#2f6f4e; --warn:#b7791f;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+html,body{margin:0; padding:0}
+body{
+  background:var(--bg); color:var(--fg);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  font-size:16px; line-height:1.45; padding-bottom:40px;
+}
+.top{
+  position:sticky; top:0; z-index:10; background:var(--bg);
+  border-bottom:1px solid var(--line); padding:14px 16px;
+  display:flex; align-items:center; gap:12px;
+}
+.top h1{font-size:19px; margin:0; font-weight:700; flex:1; letter-spacing:.2px}
+.top button{
+  border:none; background:none; font-size:24px; cursor:pointer;
+  color:var(--muted); padding:4px 6px; line-height:1;
+}
+.app{max-width:560px; margin:0 auto; padding:16px}
 
+/* Karten (Seminare -> Stufen) */
+.card{
+  background:var(--card); border:1px solid var(--line); border-radius:14px;
+  padding:16px; margin-bottom:12px; display:flex; align-items:center; gap:14px;
+  cursor:pointer; transition:transform .1s, box-shadow .15s;
+}
+.card:active{transform:scale(.985)}
+.card .emoji{
+  width:48px; height:48px; flex:0 0 48px; border-radius:12px;
+  display:flex; align-items:center; justify-content:center; font-size:24px;
+  background:#f2f0eb;
+}
+.card .info{flex:1; min-width:0}
+.card .info b{display:block; font-size:17px; font-weight:650; margin-bottom:2px}
+.card .meta{font-size:13px; color:var(--muted)}
+.card .quote{
+  font-size:20px; font-weight:800; color:var(--accent); flex:0 0 auto;
+}
+.card.done{background:#f6faf7; border-color:#cfe3d6}
+.card.done .emoji{background:#e2f0e7}
 
+/* Aufgabenliste */
+.aufgabe{
+  background:var(--card); border:1px solid var(--line); border-radius:14px;
+  padding:14px; margin-bottom:10px; display:flex; align-items:center; gap:12px;
+}
+.aufgabe.gut{border-color:#cfe3d6; background:#f6faf7}
+.aufgabe.schlecht{border-color:#edc9c5; background:#fdf7f6}
+.nr{
+  width:26px; height:26px; flex:0 0 26px; border-radius:50%;
+  background:#f2f0eb; color:var(--muted); font-size:13px; font-weight:700;
+  display:flex; align-items:center; justify-content:center;
+}
+.rechnung{font-size:22px; font-weight:700; flex:1; white-space:nowrap; overflow:hidden}
+.rechnung .einheit{font-size:15px; color:var(--muted); font-weight:500; margin-left:4px}
+input.erg{
+  width:96px; font-size:20px; font-weight:700; text-align:center;
+  padding:9px 6px; border:2px solid var(--line); border-radius:10px;
+  background:#fbfbfa; font-family:inherit; color:var(--fg);
+}
+input.erg:focus{outline:none; border-color:var(--accent); background:#fff}
+input.erg:disabled{background:#f6f6f4; color:var(--muted)}
 
-  .abgegeben-box {
-    width: 100%; max-width: 560px; background: #fff; border-radius: 18px;
-    padding: 26px 20px; margin-top: 14px; box-shadow: 0 4px 16px rgba(0,0,0,.10);
-    text-align: center; display: none;
-  }
-  .abgegeben-box.show { display: block; }
-  .abgegeben-box h2 { margin: 0 0 10px; font-size: 22px; color: #2e9e4f; }
-  .abgegeben-box p { margin: 8px 0; font-size: 15px; color: #4a4a4a; line-height: 1.6; }
-  .sperr-icon { font-size: 46px; margin-bottom: 8px; }
+/* Fortschritt */
+.progress{
+  background:var(--card); border:1px solid var(--line); border-radius:14px;
+  padding:14px 16px; margin-bottom:14px;
+}
+.progress .row{display:flex; justify-content:space-between; font-size:13px; color:var(--muted); margin-bottom:8px}
+.bar{height:10px; background:#eceae5; border-radius:6px; overflow:hidden}
+.bar i{display:block; height:100%; background:var(--accent); width:0; transition:width .3s}
 
-  .stufen { display: flex; gap: 8px; width: 100%; max-width: 560px; margin-bottom: 10px; }
-  .stufe {
-    flex: 1; padding: 14px 6px; background: #fff; border: 3px solid #e0d6b8;
-    border-radius: 16px; font-size: 16px; font-weight: 800; color: #8a7f63;
-    text-align: center; cursor: pointer; transition: all .15s;
-  }
-  .stufe.active { background: #ffd93d; border-color: #f0b400; color: #6b4f00; transform: translateY(-2px); }
-  .stufe.gesperrt { opacity: .45; cursor: not-allowed; }
+/* Knöpfe */
+.send{
+  width:100%; border:none; background:var(--accent); color:#fff; border-radius:12px;
+  padding:16px; font-size:17px; font-weight:700; font-family:inherit;
+  cursor:pointer; margin-top:6px;
+}
+.send:disabled{background:#c9c5bd; cursor:not-allowed}
+.cancel{
+  width:100%; border:1px solid var(--line); background:#fff; color:var(--fg);
+  border-radius:12px; padding:14px; font-size:15px; font-weight:600;
+  font-family:inherit; cursor:pointer; margin-top:10px;
+}
+.hint{
+  background:#fdf9ec; border:1px solid #f0e4c0; border-radius:12px;
+  padding:12px 14px; font-size:14px; color:#6b5f45; margin-bottom:14px; line-height:1.5;
+}
 
-  .fortschritt-wrap {
-    width: 100%; max-width: 560px; background: #fff; border-radius: 14px;
-    padding: 10px 14px; margin-bottom: 10px; box-shadow: 0 2px 8px rgba(0,0,0,.07);
-  }
-  .fortschritt-text { font-size: 13px; color: #6b5f45; margin-bottom: 6px; display: flex; justify-content: space-between; }
-  .balken { height: 12px; background: #eee; border-radius: 8px; overflow: hidden; }
-  .balken-fuellung { height: 100%; background: #4ecdc4; width: 0%; transition: width .3s; }
+/* Ergebnis-Karte */
+.result{
+  background:var(--card); border:1px solid var(--line); border-radius:16px;
+  padding:22px 18px; text-align:center; margin-bottom:14px;
+}
+.result .big{font-size:44px; font-weight:900; color:var(--accent); line-height:1.1; margin:6px 0}
+.result .stars{font-size:26px; color:#d9a900; letter-spacing:3px; margin-bottom:8px}
+.result h3{margin:0 0 4px; font-size:19px}
+.result p{margin:6px 0 0; font-size:14px; color:var(--muted)}
+.result .fehler{margin-top:16px; text-align:left; font-size:14px; line-height:1.7}
+.result .fehler b{color:var(--flag)}
 
-  .liste { width: 100%; max-width: 560px; display: flex; flex-direction: column; gap: 8px; }
-
-  .aufgabe {
-    background: #fff; border-radius: 16px; padding: 12px 14px;
-    box-shadow: 0 2px 8px rgba(0,0,0,.07);
-    display: flex; align-items: center; gap: 12px;
-    border-left: 6px solid #e0d6b8; transition: border-color .2s;
-  }
-  .aufgabe.fertig { border-left-color: #2e9e4f; background: #f6fff8; }
-  .nummer {
-    width: 30px; height: 30px; flex: 0 0 30px; border-radius: 50%;
-    background: #f0ead6; color: #8a7f63; font-weight: 800; font-size: 14px;
-    display: flex; align-items: center; justify-content: center;
-  }
-  .aufgabe.fertig .nummer { background: #2e9e4f; color: #fff; }
-  .rechnung { font-size: 26px; font-weight: 800; flex: 1; white-space: nowrap; }
-  .aufgabe input {
-    width: 110px; font-size: 22px; font-weight: 800; text-align: center;
-    padding: 8px; border: 3px solid #ddd; border-radius: 12px;
-    background: #fafafa; font-family: inherit; color: #1a1a1a;
-  }
-  .aufgabe input:focus { outline: none; border-color: #4ecdc4; background: #fff; }
-  .aufgabe input.gefuellt { border-color: #2e9e4f; background: #fff; }
-
-  .hinweis-box {
-    width: 100%; max-width: 560px; margin: 10px 0; font-size: 13px; color: #6b5f45;
-    background: #fff6d6; border-radius: 12px; padding: 10px 14px; line-height: 1.45;
-  }
-
-  .abgeben {
-    width: 100%; max-width: 560px; margin-top: 14px; padding: 18px;
-    background: #ff6b6b; color: #fff; border: none; border-radius: 18px;
-    font-size: 21px; font-weight: 800; font-family: inherit; cursor: pointer;
-    box-shadow: 0 5px 0 #cc4d4d;
-  }
-  .abgeben:active { transform: translateY(2px); box-shadow: 0 3px 0 #cc4d4d; }
-  .abgeben:disabled { background: #ccc; box-shadow: 0 5px 0 #aaa; cursor: not-allowed; }
-
-  .status { margin-top: 12px; font-size: 15px; text-align: center; line-height: 1.5; }
-  .ok { color: #2e9e4f; font-weight: 700; }
-  .warn { color: #d64545; font-weight: 700; }
-
-  .ergebnis {
-    width: 100%; max-width: 560px; background: #fff; border-radius: 18px;
-    padding: 20px; margin-top: 12px; box-shadow: 0 4px 16px rgba(0,0,0,.10);
-    text-align: center; display: none;
-  }
-  .ergebnis.show { display: block; }
-  .ergebnis h2 { margin: 0 0 6px; font-size: 22px; }
-  .quote-gross { font-size: 44px; font-weight: 900; color: #4ecdc4; margin: 8px 0; }
-  .sterne-gross { font-size: 30px; color: #f0b400; letter-spacing: 3px; margin-bottom: 10px; }
-  .fehler-liste { text-align: left; margin-top: 14px; font-size: 15px; line-height: 1.7; }
-  .fehler-liste b { color: #d64545; }
+/* Modal / Sheet */
+.modal{
+  position:fixed; inset:0; background:rgba(20,22,25,.42); display:flex;
+  align-items:flex-end; justify-content:center; z-index:50; padding:0;
+}
+.sheet{
+  background:#fff; width:100%; max-width:520px; border-radius:18px 18px 0 0;
+  padding:18px 16px calc(18px + env(safe-area-inset-bottom));
+  animation:hoch .2s ease-out;
+}
+@keyframes hoch{from{transform:translateY(40px); opacity:.6} to{transform:none; opacity:1}}
+.sheet h3{margin:0 0 6px; font-size:18px}
+.sheet p{font-size:14px; color:var(--muted); margin:0 0 16px; line-height:1.5}
+.leer{text-align:center; color:var(--muted); font-size:15px; padding:40px 20px}
 </style>
 </head>
 <body>
 
-<header>
-  <h1>Charoms Mathe-Hausaufgabe 📝</h1>
-  <p>Rechne alle Aufgaben. Dann einmal abschicken.</p>
-</header>
-
-
-<div class="stufen" id="stufen">
-  <div class="stufe active" data-stufe="1">Stufe 1</div>
-  <div class="stufe" data-stufe="2">Stufe 2</div>
-  <div class="stufe" data-stufe="3">Stufe 3</div>
+<div class="top">
+  <h1 id="titel">Charoms Mathe</h1>
+  <button id="menuBtn" aria-label="Menü">⋯</button>
 </div>
-
-<div class="fortschritt-wrap">
-  <div class="fortschritt-text">
-    <span id="fortschritt-text">0 von 12 bearbeitet</span>
-    <span id="modus-anzeige"></span>
-  </div>
-  <div class="balken"><div class="balken-fuellung" id="balken"></div></div>
-</div>
-
-<div class="hinweis-box">
-  <b>So geht's:</b> Schreib dein Ergebnis in das Kästchen. Du kannst alles in Ruhe rechnen.
-  Prüfen kannst du erst am Ende — dann siehst du dein Ergebnis.
-</div>
-
-<div class="liste" id="liste"></div>
-
-
-<div class="abgegeben-box" id="abgegeben-box">
-  <div class="sperr-icon">✅</div>
-  <h2>Hausaufgabe abgegeben</h2>
-  <p>Du hast diese Aufgabe schon abgeschickt.</p>
-  <p id="abgabe-info"></p>
-  <p style="margin-top:18px;color:#8a7f63;font-size:14px">
-    Du kannst sie nicht noch einmal machen. Tarek sieht deine Ergebnisse.
-  </p>
-</div>
-
-<button class="abgeben" id="abgeben" disabled>Abschicken</button>
-<div class="status" id="status"></div>
-
-<div class="ergebnis" id="ergebnis">
-  <h2 id="ergebnis-titel">Fertig!</h2>
-  <div class="quote-gross" id="ergebnis-quote">–</div>
-  <div class="sterne-gross" id="ergebnis-sterne">☆☆☆☆☆</div>
-  <div id="ergebnis-text"></div>
-  <div class="fehler-liste" id="ergebnis-fehler"></div>
-  <a id="sende-wa" href="#" target="_blank" rel="noopener"
-     style="display:none;margin-top:18px;padding:18px 26px;background:#25D366;color:#fff;
-            border-radius:18px;font-size:20px;font-weight:800;text-decoration:none;
-            box-shadow:0 5px 0 #1da851">Ergebnis an Tarek senden</a>
-  <p style="margin-top:10px;font-size:13px;color:#8a7f63">
-    Es öffnet sich WhatsApp. Nur noch auf Senden drücken.
-  </p>
-  <a id="sende-tg" href="#" target="_blank" rel="noopener"
-     style="display:inline-block;margin-top:16px;font-size:13px;color:#7a8fa6;text-decoration:underline">
-    Kein WhatsApp? Stattdessen über Telegram
-  </a>
-
-</div>
+<div class="app" id="app"></div>
 
 <script>
-(function(){
-  "use strict";
+"use strict";
 
-  var ANZAHL = 12;
-  var aufgaben = [];
+var KEY = "charom_stufen_v1";
 
-  // ---- Aufgaben nach Stufe erzeugen ----
-  var aktuelleStufe = 1;
+/* ---------- Zustand ---------- */
+function load(){
+  try {
+    var roh = localStorage.getItem(KEY);
+    if (roh) return JSON.parse(roh);
+  } catch(e){}
+  return { stufen: {} };
+}
+function save(){
+  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){}
+}
+var state = load();
+var view = { screen: "home", stufe: null };
 
-  function zufall(min, max){ return Math.floor(Math.random()*(max-min+1))+min; }
+/* ---------- Hilfen ---------- */
+function esc(s){
+  return String(s).replace(/[&<>"']/g, function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+  });
+}
+function zufall(min,max){ return Math.floor(Math.random()*(max-min+1))+min; }
+function jetzt(){
+  var d = new Date();
+  return d.toLocaleDateString("de-DE") + ", " +
+         d.toLocaleTimeString("de-DE", {hour:"2-digit", minute:"2-digit"});
+}
+function fmtZahl(n){ return String(n).replace(".", ","); }
 
-  function baueAufgaben(stufe){
-    var arr = [];
+/* ---------- Aufgaben erzeugen ---------- */
+function baueAufgaben(stufe){
+  var arr = [], i, r, f, z, fz, r2, f2, ganz, nach, b, wert;
 
-    if (stufe === 1){
-      // Stufe 1: kleine Zahlen, Kernreihen, keine Kommazahlen
-      for (var i=0;i<12;i++){
-        var r = [2,5,10][zufall(0,2)];
-        var f = zufall(2,9);
-        arr.push({text: r + " × " + f, loesung: r*f});
-      }
-    } else if (stufe === 2){
-      // Stufe 2: alle Reihen inkl. 6/7/8 und Zehner-Reihen
-      for (var i=0;i<12;i++){
-        if (i < 3){
-          var z = [20,30,40,50][zufall(0,3)];
-          var fz = zufall(2,9);
-          arr.push({text: z + " × " + fz, loesung: z*fz});
-        } else {
-          var r2 = [3,4,6,7,8,9][zufall(0,5)];
-          var f2 = zufall(3,9);
-          arr.push({text: r2 + " × " + f2, loesung: r2*f2});
-        }
-      }
-    } else {
-      // Stufe 3: Kommazahlen
-      for (var i=0;i<12;i++){
-        var ganz = zufall(1,9), nach = zufall(1,9), b = zufall(2,9);
-        var wert = parseFloat(ganz + "." + nach);
-        arr.push({
-          text: ganz + "," + nach + " × " + b,
-          loesung: Math.round(wert * b * 10) / 10
-        });
+  if (stufe === 1){
+    for (i=0;i<12;i++){
+      r = [2,5,10][zufall(0,2)];
+      f = zufall(2,9);
+      arr.push({ text: r + " × " + f, loesung: r*f });
+    }
+  } else if (stufe === 2){
+    for (i=0;i<12;i++){
+      if (i < 3){
+        z = [20,30,40,50][zufall(0,3)];
+        fz = zufall(2,9);
+        arr.push({ text: z + " × " + fz, loesung: z*fz });
+      } else {
+        r2 = [3,4,6,7,8,9][zufall(0,5)];
+        f2 = zufall(3,9);
+        arr.push({ text: r2 + " × " + f2, loesung: r2*f2 });
       }
     }
-    return arr;
+  } else {
+    for (i=0;i<12;i++){
+      ganz = zufall(1,9); nach = zufall(1,9); b = zufall(2,9);
+      wert = parseFloat(ganz + "." + nach);
+      arr.push({
+        text: ganz + "," + nach + " × " + b,
+        loesung: Math.round(wert * b * 10) / 10
+      });
+    }
+  }
+  return arr;
+}
+
+function stufeHolen(nr){
+  if (!state.stufen[nr]){
+    state.stufen[nr] = {
+      nr: nr,
+      aufgaben: baueAufgaben(nr),
+      antworten: {},
+      erledigt: false,
+      abgabe: null,
+      richtig: 0,
+      quote: null
+    };
+    save();
+  }
+  return state.stufen[nr];
+}
+
+/* ---------- Startseite ---------- */
+function renderHome(){
+  view.screen = "home";
+  document.getElementById("titel").textContent = "Charoms Mathe";
+  var el = document.getElementById("app");
+  var fertig = 0, gesamt = 3;
+
+  var html = "";
+  [1,2,3].forEach(function(nr){
+    var s = stufeHolen(nr);
+    var istFertig = s.erledigt;
+    if (istFertig) fertig++;
+    var emoji = istFertig ? "✅" : "📝";
+    var meta = istFertig
+      ? "abgegeben " + esc(s.abgabe) + " · " + s.richtig + " von 12 richtig"
+      : "12 Aufgaben · noch offen";
+    html += '<div class="card' + (istFertig?" done":"") + '" data-stufe="' + nr + '">' +
+      '<div class="emoji">' + emoji + '</div>' +
+      '<div class="info"><b>Stufe ' + nr + '</b><div class="meta">' + meta + '</div></div>' +
+      (istFertig ? '<div class="quote">' + s.quote + '%</div>' : '') +
+      '</div>';
+  });
+
+  html += '<div class="progress"><div class="row"><span>' + fertig + ' von ' + gesamt + ' Stufen abgegeben</span><span>' + Math.round(100*fertig/gesamt) + ' %</span></div>' +
+          '<div class="bar"><i style="width:' + (100*fertig/gesamt) + '%"></i></div></div>';
+
+  el.innerHTML = html;
+
+  el.querySelectorAll(".card").forEach(function(c){
+    c.onclick = function(){
+      var nr = parseInt(c.dataset.stufe, 10);
+      view = { screen:"detail", stufe: nr };
+      renderDetail();
+    };
+  });
+}
+
+/* ---------- Detailseite ---------- */
+function renderDetail(){
+  var nr = view.stufe;
+  var s = stufeHolen(nr);
+  document.getElementById("titel").textContent = "Stufe " + nr;
+  var el = document.getElementById("app");
+
+  // Bereits abgegeben -> Ergebnis zeigen, keine Aufgaben mehr
+  if (s.erledigt){
+    var fehler = [];
+    s.aufgaben.forEach(function(a, i){
+      var gegeben = s.antworten[i];
+      var zahl = parseFloat(String(gegeben == null ? "" : gegeben).replace(",", "."));
+      var ok = !isNaN(zahl) && Math.abs(zahl - a.loesung) < 0.005;
+      if (!ok) fehler.push({text:a.text, gegeben:gegeben, richtig:fmtZahl(a.loesung)});
+    });
+
+    var sterne = Math.min(5, Math.round(s.quote/20));
+    var html = '<button class="cancel" id="zurueck" style="margin-top:0;margin-bottom:14px">‹ Alle Stufen</button>';
+    html += '<div class="result">';
+    html += '<h3>' + (s.quote >= 90 ? "Sehr gut gemacht!" : s.quote >= 70 ? "Gut gemacht!" : "Weiter üben") + '</h3>';
+    html += '<div class="big">' + s.quote + ' %</div>';
+    html += '<div class="stars">' + "★".repeat(sterne) + "☆".repeat(5-sterne) + '</div>';
+    html += '<p>' + s.richtig + ' von 12 richtig · abgegeben ' + esc(s.abgabe) + '</p>';
+    if (fehler.length){
+      html += '<div class="fehler"><b>Diese Aufgaben nochmal anschauen:</b>';
+      fehler.forEach(function(f){
+        html += '<div>' + esc(f.text) + ' = <b>' + esc(f.gegeben || "leer") +
+                '</b> &nbsp;→&nbsp; richtig ist <b>' + f.richtig + '</b></div>';
+      });
+      html += '</div>';
+    } else {
+      html += '<div class="fehler" style="color:var(--ok);font-weight:700">Alles richtig! 🎉</div>';
+    }
+    html += '</div>';
+    html += '<div class="hint">Diese Stufe ist abgegeben. Du kannst sie nicht noch einmal machen. ' +
+            'Zeig Tarek den Bildschirm oder schick ihm die Sicherungsdatei.</div>';
+    el.innerHTML = html;
+    document.getElementById("zurueck").onclick = function(){ renderHome(); };
+    return;
   }
 
-  // ---- Aufbau ----
-  var liste = document.getElementById("liste");
-  var abgebenBtn = document.getElementById("abgeben");
-  var statusEl = document.getElementById("status");
-  var balken = document.getElementById("balken");
-  var fortschrittText = document.getElementById("fortschritt-text");
+  // Offene Stufe -> Aufgaben mit Eingabefeldern
+  var gefuellt = 0;
+  s.aufgaben.forEach(function(a, i){
+    var w = s.antworten[i];
+    if (w != null && String(w).trim() !== "") gefuellt++;
+  });
 
-  aufgaben = baueAufgaben(aktuelleStufe);
+  var html = '<button class="cancel" id="zurueck" style="margin-top:0;margin-bottom:14px">‹ Alle Stufen</button>';
+  html += '<div class="progress"><div class="row"><span id="fortText">' + gefuellt + ' von 12 bearbeitet</span>' +
+          '<span>Stufe ' + nr + '</span></div>' +
+          '<div class="bar"><i id="fortBar" style="width:' + (100*gefuellt/12) + '%"></i></div></div>';
+  html += '<div class="hint"><b>So geht\'s:</b> Schreib dein Ergebnis in das Kästchen. ' +
+          'Wenn alle 12 drin sind, kannst du abgeben. Prüfen kommt erst am Ende.</div>';
 
-  aufgaben.forEach(function(auf, i){
-    var div = document.createElement("div");
-    div.className = "aufgabe";
-    div.id = "auf-" + i;
-    div.innerHTML =
-      '<div class="nummer">' + (i+1) + '</div>' +
-      '<div class="rechnung">' + auf.text + ' =</div>' +
-      '<input type="text" inputmode="decimal" autocomplete="off" ' +
-      'id="eingabe-' + i + '" placeholder="?" aria-label="Ergebnis für ' + auf.text + '">';
-    liste.appendChild(div);
+  s.aufgaben.forEach(function(a, i){
+    var w = s.antworten[i] == null ? "" : esc(s.antworten[i]);
+    html += '<div class="aufgabe" id="auf-' + i + '">' +
+      '<div class="nr">' + (i+1) + '</div>' +
+      '<div class="rechnung">' + esc(a.text) + ' =</div>' +
+      '<input class="erg" id="eing-' + i + '" type="text" inputmode="decimal" ' +
+      'autocomplete="off" placeholder="?" value="' + w + '">' +
+      '</div>';
+  });
 
-    var inp = div.querySelector("input");
+  html += '<button class="send" id="abgeben" disabled>Abgeben</button>';
+  el.innerHTML = html;
+
+  document.getElementById("zurueck").onclick = function(){ renderHome(); };
+
+  function aktualisiere(){
+    var n = 0;
+    s.aufgaben.forEach(function(a, i){
+      var inp = document.getElementById("eing-" + i);
+      if (inp.value.trim() !== "") n++;
+    });
+    document.getElementById("fortText").textContent = n + " von 12 bearbeitet";
+    document.getElementById("fortBar").style.width = (100*n/12) + "%";
+    document.getElementById("abgeben").disabled = (n !== 12);
+  }
+
+  s.aufgaben.forEach(function(a, i){
+    var inp = document.getElementById("eing-" + i);
     inp.addEventListener("input", function(){
-      var wert = inp.value.replace(/\s/g,"").replace(/[^0-9,]/g,"");
-      inp.value = wert;
-      if (wert !== "") inp.classList.add("gefuellt");
-      else inp.classList.remove("gefuellt");
+      var sauber = inp.value.replace(/\s/g,"").replace(/[^0-9,]/g,"");
+      if (sauber !== inp.value) inp.value = sauber;
+      s.antworten[i] = inp.value;
+      save();
       aktualisiere();
     });
     inp.addEventListener("keydown", function(e){
@@ -249,212 +352,74 @@
     });
   });
 
-  function aktualisiere(){
-    var gefuellt = 0;
-    for (var i=0;i<aufgaben.length;i++){
-      var v = document.getElementById("eingabe-"+i).value.trim();
-      if (v !== "") gefuellt++;
-    }
-    fortschrittText.textContent = gefuellt + " von " + aufgaben.length + " bearbeitet";
-    balken.style.width = (100*gefuellt/aufgaben.length) + "%";
-
-    if (gefuellt === aufgaben.length){
-      abgebenBtn.disabled = false;
-      statusEl.innerHTML = '<span class="ok">Alles ausgefüllt. Jetzt abschicken.</span>';
-    } else {
-      abgebenBtn.disabled = true;
-      statusEl.innerHTML = '<span class="warn">Noch ' + (aufgaben.length-gefuellt) + ' Aufgabe(n) offen.</span>';
-    }
-  }
-
-  // ---- Abschicken und pruefen ----
-
-  // ---- Abgabe-Sperre ----
-  var SPERR_KEY = "charom_abgabe_";
-
-  function abgabeDatum(){
-    var d = new Date();
-    return d.toLocaleDateString("de-DE") + " " + d.toLocaleTimeString("de-DE", {hour:"2-digit", minute:"2-digit"});
-  }
-
-  function istAbgegeben(stufe){
-    try { return localStorage.getItem(SPERR_KEY + stufe); } catch(e){ return null; }
-  }
-
-  function sperreSetzen(stufe, info){
-    try { localStorage.setItem(SPERR_KEY + stufe, info); } catch(e){}
-  }
-
-  function zeigeAbgegeben(stufe){
-    var info = istAbgegeben(stufe);
-    if (!info) return false;
-    liste.style.display = "none";
-    document.querySelectorAll(".aufgabe").forEach(function(a){ a.style.display = "none"; });
-    document.getElementById("abgeben").style.display = "none";
-    document.querySelector(".hinweis-box").style.display = "none";
-    document.getElementById("ergebnis").classList.remove("show");
-    document.getElementById("abgegeben-box").classList.add("show");
-    document.getElementById("abgabe-info").textContent = "Abgegeben am " + info;
-    statusEl.innerHTML = "";
-    return true;
-  }
-
-
-  // ---- Ergebnisse an Tarek schicken (WhatsApp oder Telegram, kein Token, kein Server) ----
-  function sendeErgebnisse(richtig, gesamt, quote, fehler, daten){
-    var zeilen = [];
-    zeilen.push("Charom Mathe-HA " + abgabeDatum());
-    zeilen.push("Stufe " + aktuelleStufe + ": " + richtig + "/" + gesamt + " (" + quote + " %)");
-    zeilen.push("");
-    daten.forEach(function(d, i){
-      zeilen.push((i+1) + ") " + d.text + " = " + (d.gegeben || "leer") +
-                  (d.ok ? " ok" : " FALSCH (richtig: " + d.richtig + ")"));
-    });
-    var text = zeilen.join("\n");
-    var kodiert = encodeURIComponent(text);
-
-    var wa = document.getElementById("sende-wa");
-    var tg = document.getElementById("sende-tg");
-    if (wa){
-      wa.href = "https://wa.me/4915256585467?text=" + kodiert;
-      wa.style.display = "inline-block";
-    }
-    if (tg){
-      tg.href = "https://t.me/MeinBeistand_bot?text=" + kodiert;
-      tg.style.display = "inline-block";
-    }
-    statusEl.innerHTML = '<span class="ok">Fertig. Jetzt abschicken an Tarek.</span>';
-  }
-
-  abgebenBtn.addEventListener("click", function(){
-    var richtig = 0, fehler = [], daten = [];
-    for (var i=0;i<aufgaben.length;i++){
-      var inp = document.getElementById("eingabe-"+i);
-      var auf = aufgaben[i];
-      var roh = inp.value.trim().replace(",", ".");
+  document.getElementById("abgeben").onclick = function(){
+    if (!confirm("Abgeben? Danach kannst du diese Stufe nicht mehr bearbeiten.")) return;
+    var richtig = 0;
+    s.aufgaben.forEach(function(a, i){
+      var roh = String(s.antworten[i] == null ? "" : s.antworten[i]).replace(",", ".");
       var zahl = parseFloat(roh);
-      var istRichtig = !isNaN(zahl) && Math.abs(zahl - auf.loesung) < 0.005;
-
-      var zeile = document.getElementById("auf-"+i);
-      daten.push({
-        text: auf.text,
-        gegeben: inp.value.trim(),
-        richtig: String(auf.loesung).replace(".", ","),
-        ok: istRichtig
-      });
-
-      if (istRichtig){
-        richtig++;
-        zeile.classList.add("fertig");
-        inp.style.borderColor = "#2e9e4f";
-        inp.disabled = true;
-      } else {
-        zeile.style.borderLeftColor = "#d64545";
-        zeile.style.background = "#fff5f5";
-        inp.style.borderColor = "#d64545";
-        inp.disabled = true;
-        fehler.push({text: auf.text, gegeben: inp.value.trim(),
-                     richtig: String(auf.loesung).replace(".", ",")});
-      }
-    }
-
-    var quote = Math.round(100*richtig/aufgaben.length);
-    document.getElementById("ergebnis").classList.add("show");
-    document.getElementById("ergebnis-titel").textContent =
-      quote >= 90 ? "Sehr gut gemacht!" : quote >= 70 ? "Gut gemacht!" : "Weiter üben — du schaffst das!";
-    document.getElementById("ergebnis-quote").textContent = quote + " %";
-    document.getElementById("ergebnis-text").textContent = richtig + " von " + aufgaben.length + " richtig";
-
-    var sterne = Math.min(5, Math.round(quote/20));
-    document.getElementById("ergebnis-sterne").textContent = "★".repeat(sterne) + "☆".repeat(5-sterne);
-
-    if (fehler.length){
-      var html = "<div style='margin-top:12px'><b>Diese Aufgaben nochmal anschauen:</b></div>";
-      fehler.forEach(function(f){
-        html += "<div style='margin-top:6px'>" + f.text + " = <b>" + (f.gegeben||"leer") +
-                "</b> &nbsp;→&nbsp; richtig ist <b>" + f.richtig + "</b></div>";
-      });
-      document.getElementById("ergebnis-fehler").innerHTML = html;
-    } else {
-      document.getElementById("ergebnis-fehler").innerHTML =
-        "<div style='margin-top:12px;color:#2e9e4f;font-weight:700'>Alles richtig! 🎉</div>";
-    }
-
-    // Sperre setzen + Ergebnisse senden
-    var jetzt = abgabeDatum();
-    sperreSetzen(aktuelleStufe, jetzt + " | " + quote + " %");
-    sendeErgebnisse(richtig, aufgaben.length, quote, fehler, daten);
-
-    abgebenBtn.textContent = "Abgegeben ✓";
-    abgebenBtn.disabled = true;
-    abgebenBtn.style.background = "#2e9e4f";
-    document.getElementById("ergebnis").scrollIntoView({behavior:"smooth"});
-  });
-
-  // ---- Stufen-Umschalter ----
-  function baueListeNeu(){
-    liste.innerHTML = "";
-    liste.style.display = "";
-    document.querySelectorAll(".aufgabe").forEach(function(a){ a.style.display = ""; });
-    document.getElementById("ergebnis").classList.remove("show");
-    abgebenBtn.textContent = "Abschicken";
-    abgebenBtn.disabled = true;
-    abgebenBtn.style.background = "#ff6b6b";
-
-    aufgaben = baueAufgaben(aktuelleStufe);
-
-    aufgaben.forEach(function(auf, i){
-      var div = document.createElement("div");
-      div.className = "aufgabe";
-      div.id = "auf-" + i;
-      div.innerHTML =
-        '<div class="nummer">' + (i+1) + '</div>' +
-        '<div class="rechnung">' + auf.text + ' =</div>' +
-        '<input type="text" inputmode="decimal" autocomplete="off" ' +
-        'id="eingabe-' + i + '" placeholder="?" aria-label="Ergebnis für ' + auf.text + '">';
-      liste.appendChild(div);
-
-      var inp = div.querySelector("input");
-      inp.addEventListener("input", function(){
-        var wert = inp.value.replace(/\s/g,"").replace(/[^0-9,]/g,"");
-        inp.value = wert;
-        if (wert !== "") inp.classList.add("gefuellt");
-        else inp.classList.remove("gefuellt");
-        aktualisiere();
-      });
-      inp.addEventListener("keydown", function(e){
-        if (e.key === "Enter"){ e.preventDefault(); inp.blur(); }
-      });
+      if (!isNaN(zahl) && Math.abs(zahl - a.loesung) < 0.005) richtig++;
     });
-    aktualisiere();
-  }
+    s.richtig = richtig;
+    s.quote = Math.round(100*richtig/12);
+    s.erledigt = true;
+    s.abgabe = jetzt();
+    save();
+    renderDetail();
+  };
 
-  document.querySelectorAll(".stufe").forEach(function(s){
-    s.addEventListener("click", function(){
-      var nr = parseInt(s.dataset.stufe, 10);
-      if (nr === aktuelleStufe) return;
-      aktuelleStufe = nr;
-      document.querySelectorAll(".stufe").forEach(function(x){ x.classList.remove("active"); });
-      s.classList.add("active");
-      // Anzeige zuruecksetzen
-      liste.style.display = "";
-      document.getElementById("abgeben").style.display = "";
-      document.querySelector(".hinweis-box").style.display = "";
-      document.getElementById("abgegeben-box").classList.remove("show");
-      baueListeNeu();
-      if (zeigeAbgegeben(nr)) return;
-      window.scrollTo({top: 0, behavior: "smooth"});
-    });
-  });
+  aktualisiere();
+}
 
-  // Beim Laden: ist diese Stufe schon abgegeben?
-  if (!zeigeAbgegeben(aktuelleStufe)) aktualisiere();
+/* ---------- Menü (Sicherung wie bei Seminar-Flaggen) ---------- */
+function openBackup(){
+  var wrap = document.createElement("div");
+  wrap.className = "modal"; wrap.id = "modal";
+  wrap.innerHTML = '<div class="sheet">' +
+    '<h3>Sicherung</h3>' +
+    '<p>Die Ergebnisse liegen nur auf diesem Gerät. Exportiere sie, dann kannst du sie an Tarek schicken oder auf einem anderen Gerät einlesen.</p>' +
+    '<button class="send" id="bExp">Als Datei speichern</button>' +
+    '<button class="cancel" id="bImp">Aus Datei laden</button>' +
+    '<button class="cancel" id="bClose">Schließen</button>' +
+    '<input type="file" id="bFile" accept="application/json" style="display:none">' +
+    '</div>';
+  document.body.appendChild(wrap);
+  var close = function(){ wrap.remove(); };
+  wrap.querySelector("#bClose").onclick = close;
+  wrap.onclick = function(e){ if (e.target === wrap) close(); };
 
-  // beim Stufenwechsel Sperre pruefen
-})();
-</script>
-<script>
-if ('serviceWorker' in navigator) {
+  wrap.querySelector("#bExp").onclick = function(){
+    var blob = new Blob([JSON.stringify(state, null, 2)], {type:"application/json"});
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "charom-mathe-" + new Date().toISOString().slice(0,10) + ".json";
+    a.click();
+    URL.revokeObjectURL(a.href);
+  };
+
+  var file = wrap.querySelector("#bFile");
+  wrap.querySelector("#bImp").onclick = function(){ file.click(); };
+  file.onchange = function(){
+    var f = file.files[0];
+    if (!f) return;
+    var r = new FileReader();
+    r.onload = function(){
+      try {
+        var d = JSON.parse(r.result);
+        if (!d || !d.stufen) throw new Error("kein gültiges Format");
+        state = d; save(); close(); renderHome();
+        alert("Geladen.");
+      } catch(e){ alert("Datei konnte nicht gelesen werden."); }
+    };
+    r.readAsText(f);
+  };
+}
+
+/* ---------- Start ---------- */
+document.getElementById("menuBtn").onclick = openBackup;
+renderHome();
+
+if ('serviceWorker' in navigator){
   window.addEventListener('load', function(){
     navigator.serviceWorker.register('./sw.js').catch(function(){});
   });

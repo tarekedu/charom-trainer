@@ -1,10 +1,10 @@
 {
-  "name": "Charoms Rechentrainer",
-  "short_name": "Rechentrainer",
+  "name": "Charoms Mathe",
+  "short_name": "Charom Mathe",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#fff9e6",
-  "theme_color": "#4ecdc4",
+  "background_color": "#fbfbfa",
+  "theme_color": "#2f5d50",
   "icons": [
     {
       "src": "icon-192.png",
